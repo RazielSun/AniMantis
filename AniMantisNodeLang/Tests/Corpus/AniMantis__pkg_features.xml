@@ -1,0 +1,38 @@
+<animantis version="2">
+  <!-- Packaged-game check: the node kinds of 0.4 and 0.5 in one graph - layer + input_pose, mirror,
+       rotate_root, two_bone_ik, look_at target, rigid_body - for -AniMantisGraph=/Game/AniMantis/Graphs/GA_pkg_features.GA_pkg_features
+       -AniMantisWatch=2 -AniMantisLayer=Arms=/Game/AniMantis/Graphs/GA_pkg_upper_b.GA_pkg_upper_b in a packaged build. -->
+  <inputs>
+    <float id="Speed" source="pawn.ground_speed"/>
+    <float id="Direction" source="pawn.velocity_yaw"/>
+    <bool id="ShouldMove" source="pawn.should_move"/>
+    <float id="TurnOffset" source="pawn.root_yaw_offset"/>
+    <vector id="Aim" source="pawn.aim_point"/>
+    <vector id="Hand" source="host" default="20 40 120"/>
+    <bool id="Mirrored" source="host" default="true"/>
+  </inputs>
+  <resources>
+    <sequence id="Idle" path="/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle"/>
+    <blendspace id="WalkRun" path="/Game/Characters/Mannequins/Anims/Unarmed/BS_Idle_Walk_Run.BS_Idle_Walk_Run"/>
+    <physics_asset id="Body" path="/Game/Characters/Mannequins/Rigs/PA_Mannequin.PA_Mannequin"/>
+    <mirror_table id="Sides" path="/Game/AniMantis/MDT_Manny.MDT_Manny"/>
+    <layer_graph id="Upper" path="Content/AniMantis/layers/pkg_upper.xml"/>
+  </resources>
+  <graph output="Out">
+    <inertialize id="Out" source="Physics"/>
+    <rigid_body id="Physics" source="Look" asset="Body" alpha="0.3"/>
+    <look_at id="Look" source="Arm" bone="neck_01 head" target="Aim" alpha="0.5"/>
+    <two_bone_ik id="Arm" source="Mirror" bone="hand_r" effector="Hand" effector_space="component" alpha="0.5"/>
+    <mirror id="Mirror" source="Turn" table="Sides" mirror="Mirrored"/>
+    <rotate_root id="Turn" source="Arms" yaw="TurnOffset"/>
+    <layer id="Arms" graph="Upper" source="Loco" blend="0.2"/>
+    <state_machine id="Loco" entry="Idle">
+      <state id="Idle" pose="IdleP"/>
+      <state id="Move" pose="MoveP"/>
+      <transition from="Idle" to="Move" when="ShouldMove" blend="0.2"/>
+      <transition from="Move" to="Idle" when="not ShouldMove" blend="0.25"/>
+    </state_machine>
+    <sequence id="IdleP" asset="Idle"/>
+    <blendspace id="MoveP" asset="WalkRun" x="Direction" y="Speed"/>
+  </graph>
+</animantis>

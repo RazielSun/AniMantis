@@ -1,0 +1,29 @@
+<animantis version="2">
+  <!-- A sentry that looks around: an aim offset over a standing pose follows the view (yaw and pitch, normalized), only
+       above the spine; a "startled" clip plays once on the rising edge of a host input (SetHostBool("Startled", true)) and the sentry goes back to
+       looking when it ends. A held weapon or a second mesh copies this pose with copy_pose (see attached_copy.xml). -->
+  <inputs>
+    <float id="YawN" source="pawn.aim_yaw" range_in="-90 90" range_out="-1 1"/>
+    <float id="PitchN" source="pawn.aim_pitch" range_in="-90 90" range_out="-1 1"/>
+    <bool id="Startled" source="host" edge="rise"/>
+  </inputs>
+  <resources>
+    <sequence id="Stand" path="/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle"/>
+    <sequence id="Ready" path="/Game/Characters/Mannequins/Anims/Rifle/MF_Rifle_Idle_ADS.MF_Rifle_Idle_ADS"/>
+    <blendspace id="LookAO" path="/Game/Characters/Mannequins/Anims/Rifle/AIM/AO_Rifle.AO_Rifle"/>
+    <sequence id="Flinch" path="/Game/Characters/Mannequins/Anims/Unarmed/Jump/MM_Land.MM_Land"/>
+  </resources>
+  <graph output="Body">
+    <state_machine id="Body" entry="Watch">
+      <state id="Watch" pose="Upper"/>
+      <state id="Jolt" pose="FlinchP"/>
+      <transition from="Watch" to="Jolt" when="Startled" blend="0.08"/>
+      <transition from="Jolt" to="Watch" when="time_remaining lt 0.2" blend="0.3"/>
+    </state_machine>
+    <layered id="Upper" base="StandP" layer="Look" bone="spine_02"/>
+    <aim_offset id="Look" asset="LookAO" base="ReadyP" x="YawN" y="PitchN"/>
+    <sequence id="StandP" asset="Stand"/>
+    <sequence id="ReadyP" asset="Ready"/>
+    <sequence id="FlinchP" asset="Flinch" loop="false"/>
+  </graph>
+</animantis>

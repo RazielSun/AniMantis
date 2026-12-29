@@ -1,0 +1,18 @@
+animantis(version: 2)
+# Wounded: one cached base read twice, an upper body from another clip, mixed in by health.
+inputs {
+  Hurt = float(source: host, default: 0)
+  Pace = float(source: pawn.ground_speed)
+  Heading = float(source: pawn.velocity_yaw)
+}
+resources {
+  Idle = sequence(path: "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle")
+  Walk = blendspace(path: "/Game/Characters/Mannequins/Anims/Unarmed/BS_Idle_Walk_Run.BS_Idle_Walk_Run")
+}
+graph(output: Mix) {
+  Mix = blend2(Base, Limp, alpha: Hurt)
+  Limp = layered(Base, Clutch, bone: spine_01, depth: 2, alpha: 1)
+  Clutch = sequence(asset: Idle)
+  Base = cache(Legs)
+  Legs = blendspace(asset: Walk, x: Heading, y: Pace)
+}

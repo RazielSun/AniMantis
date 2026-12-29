@@ -1,0 +1,40 @@
+name: Bug
+description: A graph does not compile when it should (or compiles when it should not), animates wrongly, crashes, or a plugin does not build
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Plugin versions
+      description: "`VersionName` in `AniMantis.uplugin` (and `AniMantisNodeLang.uplugin`, `UnrealNodeLang.uplugin` for `.ng` graphs), or the commit"
+      placeholder: AniMantis 0.7.0, AniMantisNodeLang 0.4.0, UnrealNodeLang 0.8.0
+    validations:
+      required: true
+  - type: input
+    id: engine
+    attributes:
+      label: Engine and platform
+      placeholder: UE 5.9.0, Win64 (MSVC 14.x) / Linux / Mac; editor, PIE, development or shipping build
+    validations:
+      required: true
+  - type: textarea
+    id: graph
+    attributes:
+      label: The smallest graph that shows it
+      description: The .xml or .anim.ng file; say which assets it uses (template mannequin, your own)
+      render: xml
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+      description: How the graph was activated (adoption rule, component, AniMantis.Use) and what the character did
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Output
+      description: "`LogAniMantis` lines (compile diagnostics name file and line), `AniMantis.State` or `AniMantis.Dump`, or the build error"
+      render: text

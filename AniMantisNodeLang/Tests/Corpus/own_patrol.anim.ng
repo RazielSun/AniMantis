@@ -1,0 +1,28 @@
+animantis(version: 2)
+# A guard on patrol: a stop matched to the braking distance, inertialized transitions, a fidget by time.
+inputs {
+  Pace = float(source: pawn.ground_speed)
+  Heading = float(source: pawn.velocity_yaw)
+  ToStop = float(source: pawn.stop_distance)
+  Going = bool(source: pawn.should_move)
+}
+resources {
+  Idle = sequence(path: "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle")
+  Walk = blendspace(path: "/Game/Characters/Mannequins/Anims/Unarmed/BS_Idle_Walk_Run.BS_Idle_Walk_Run")
+  Halt = sequence(path: "/Game/Characters/Mannequins/Anims/Unarmed/Jog/MF_Unarmed_Jog_Fwd.MF_Unarmed_Jog_Fwd")
+}
+graph(output: Post) {
+  Post = inertialize(Beat)
+  Beat = state_machine(entry: Stand) {
+    Stand = state(StandP)
+    March = state(MarchP)
+    Brake = state(BrakeP)
+    Stand -> March (when: Going, blend: 0.15, mode: inertialize)
+    March -> Brake (when: "not Going", blend: 0.1, mode: inertialize)
+    Brake -> March (when: Going, blend: 0.15)
+    Brake -> Stand (when: "time_remaining lt 0.25 or Pace lt 2", blend: 0.3)
+  }
+  StandP = sequence(asset: Idle)
+  MarchP = blendspace(asset: Walk, x: Heading, y: Pace, sync: legs)
+  BrakeP = sequence(asset: Halt, distance: ToStop, loop: false)
+}

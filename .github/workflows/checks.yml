@@ -1,0 +1,33 @@
+# The checks that need no engine. AniMantis/Tools/check_plugin.py and AniMantisNodeLang/Tools/check_plugin.py build the
+# plugins and run their Unreal tests; they need an engine (and the UnrealNodeLang plugin), so their last result is
+# recorded in docs/proofs and the README ("What was run") instead of running here.
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  repo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 Tools/check_repo.py
+      - name: no machine paths
+        run: |
+          if git ls-files -z | xargs -0 grep -IlEi '/home/[a-z0-9_]+/|[A-Z]:\\+(Users|Developer|WORK)\\'; then
+            echo "machine paths found"; exit 1
+          fi
+      - name: example graphs convert to .ng without problems
+        run: |
+          for f in AniMantis/docs/examples/*.xml; do
+            case "$f" in *talk_layer.xml) continue ;; esac  # dotted host input ids have no .ng spelling
+            if python3 AniMantisNodeLang/Tools/am_convert.py to-ng "$f" | grep -q '^# PROBLEM'; then echo "$f"; exit 1; fi
+          done

@@ -1,0 +1,9 @@
+animantis(version: 2)
+# A visible costume that copies a hidden leader with another skeleton, with a montage slot on top.
+resources {
+  ToCostume = retargeter(path: "/Game/Rigs/RTG_Leader_to_Costume.RTG_Leader_to_Costume")
+}
+graph(output: Gesture) {
+  Gesture = slot(Copy, name: DefaultSlot)
+  Copy = retarget(retargeter: ToCostume, component: LeaderMesh, lod: 2)
+}

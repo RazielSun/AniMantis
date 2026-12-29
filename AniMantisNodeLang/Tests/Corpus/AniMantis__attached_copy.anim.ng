@@ -1,0 +1,8 @@
+animantis(version: 2)
+# For a second skeletal mesh on the same skeleton attached to the character (armour, a backpack, split body parts):
+# it copies the parent mesh's pose each frame (copy_pose reads the attach parent), and a slot of its own plays
+# montages that only this mesh shows, such as a strap adjust.
+graph(output: Extra) {
+  Extra = slot(Copy, name: AttachmentSlot)
+  Copy = copy_pose()
+}

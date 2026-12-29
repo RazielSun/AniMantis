@@ -1,0 +1,23 @@
+#! nodelang 0.5 animantis
+animantis(version: 2)
+# Packaged-game check: linked into Arms at runtime (-AniMantisLayer), from its graph asset: a machine of its own on
+# the host input ShouldMove, fall-loop arms over the input pose.
+inputs {
+  ShouldMove = bool(source: pawn.should_move)
+}
+resources {
+  Fall = sequence(path: /Game/Characters/Mannequins/Anims/Unarmed/Jump/MM_Fall_Loop)
+  Idle = sequence(path: /Game/Characters/Mannequins/Anims/Unarmed/MM_Idle)
+}
+graph(output: Upper) {
+  Upper = layered(In, Pose, bone: spine_01)
+  In = input_pose()
+  Pose = state_machine(entry: Still) {
+    Still = state(FallP)
+    Moving = state(IdleP)
+    Still -> Moving (when: ShouldMove)
+    Moving -> Still (when: not ShouldMove)
+  }
+  FallP = sequence(asset: Fall)
+  IdleP = sequence(asset: Idle)
+}

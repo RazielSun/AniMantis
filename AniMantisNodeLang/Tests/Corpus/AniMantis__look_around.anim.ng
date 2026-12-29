@@ -1,0 +1,28 @@
+animantis(version: 2)
+# A sentry that looks around: an aim offset over a standing pose follows the view (yaw and pitch, normalized), only
+# above the spine; a "startled" clip plays once on the rising edge of a host input (SetHostBool("Startled", true)) and the sentry goes back to
+# looking when it ends. A held weapon or a second mesh copies this pose with copy_pose (see attached_copy.xml).
+inputs {
+  YawN = float(source: pawn.aim_yaw, range_in: "-90 90", range_out: "-1 1")
+  PitchN = float(source: pawn.aim_pitch, range_in: "-90 90", range_out: "-1 1")
+  Startled = bool(source: host, edge: rise)
+}
+resources {
+  Stand = sequence(path: "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle")
+  Ready = sequence(path: "/Game/Characters/Mannequins/Anims/Rifle/MF_Rifle_Idle_ADS.MF_Rifle_Idle_ADS")
+  LookAO = blendspace(path: "/Game/Characters/Mannequins/Anims/Rifle/AIM/AO_Rifle.AO_Rifle")
+  Flinch = sequence(path: "/Game/Characters/Mannequins/Anims/Unarmed/Jump/MM_Land.MM_Land")
+}
+graph(output: Body) {
+  Body = state_machine(entry: Watch) {
+    Watch = state(Upper)
+    Jolt = state(FlinchP)
+    Watch -> Jolt (when: Startled, blend: 0.08)
+    Jolt -> Watch (when: "time_remaining lt 0.2", blend: 0.3)
+  }
+  Upper = layered(StandP, Look, bone: spine_02)
+  Look = aim_offset(ReadyP, asset: LookAO, x: YawN, y: PitchN)
+  StandP = sequence(asset: Stand)
+  ReadyP = sequence(asset: Ready)
+  FlinchP = sequence(asset: Flinch, loop: false)
+}

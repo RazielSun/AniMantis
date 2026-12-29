@@ -1,0 +1,11 @@
+#! nodelang 0.5 animantis
+animantis(version: 2)
+# Packaged-game check: the default Arms layer of pkg_features.xml - idle arms over the host pose (its input pose).
+resources {
+  Idle = sequence(path: /Game/Characters/Mannequins/Anims/Unarmed/MM_Idle)
+}
+graph(output: Upper) {
+  Upper = layered(In, IdleP, bone: spine_01, alpha: 0.5)
+  In = input_pose()
+  IdleP = sequence(asset: Idle)
+}

@@ -1,0 +1,12 @@
+<animantis version="2">
+  <!-- Additive montages (breathing, flinches) over a pose: the slot starts from the additive identity. -->
+  <resources>
+    <sequence id="Idle" path="/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle"/>
+  </resources>
+  <graph output="Sum">
+    <additive id="Sum" base="Rest" additive="Breath" alpha="0.8"/>
+    <slot id="Breath" source="Zero" name="DefaultSlot"/>
+    <additive_identity id="Zero"/>
+    <sequence id="Rest" asset="Idle"/>
+  </graph>
+</animantis>

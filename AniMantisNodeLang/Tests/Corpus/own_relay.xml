@@ -1,0 +1,27 @@
+<animantis version="2">
+  <!-- A relay runner: the start gives way to the run once the leg group syncs by markers, or when the start runs out. -->
+  <inputs>
+    <float id="Pace" source="pawn.ground_speed"/>
+    <float id="Heading" source="pawn.velocity_yaw"/>
+    <bool id="Going" source="pawn.should_move"/>
+  </inputs>
+  <resources>
+    <sequence id="Idle" path="/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle"/>
+    <sequence id="Jog" path="/Game/Characters/Mannequins/Anims/Unarmed/Jog/MF_Unarmed_Jog_Fwd.MF_Unarmed_Jog_Fwd"/>
+    <blendspace id="Run" path="/Game/Characters/Mannequins/Anims/Unarmed/BS_Idle_Walk_Run.BS_Idle_Walk_Run"/>
+  </resources>
+  <graph output="Relay">
+    <state_machine id="Relay" entry="Wait">
+      <state id="Wait" pose="WaitP"/>
+      <state id="Launch" pose="LaunchP"/>
+      <state id="Run" pose="RunP"/>
+      <transition from="Wait" to="Launch" when="Going" blend="0.1"/>
+      <transition from="Launch" to="Run" when="sync_valid:legs and Pace gt 200 or time_remaining lt 0.2" blend="0.2"/>
+      <transition from="Run" to="Wait" when="not Going and not sync_valid:legs" blend="0.25"/>
+      <transition from="Run" to="Wait" when="not Going and state_time gt 1" blend="0.25"/>
+    </state_machine>
+    <sequence id="WaitP" asset="Idle"/>
+    <sequence id="LaunchP" asset="Jog" loop="false" sync="legs"/>
+    <blendspace id="RunP" asset="Run" x="Heading" y="Pace" sync="legs"/>
+  </graph>
+</animantis>

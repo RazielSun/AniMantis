@@ -1,0 +1,38 @@
+#! nodelang 0.5 animantis
+animantis(version: 2)
+# Packaged-game check: the node kinds of 0.4 and 0.5 in one graph - layer + input_pose, mirror,
+# rotate_root, two_bone_ik, look_at target, rigid_body - for -AniMantisGraph=/Game/AniMantis/Graphs/GA_pkg_features.GA_pkg_features
+# -AniMantisWatch=2 -AniMantisLayer=Arms=/Game/AniMantis/Graphs/GA_pkg_upper_b.GA_pkg_upper_b in a packaged build.
+inputs {
+  Speed = float(source: pawn.ground_speed)
+  Direction = float(source: pawn.velocity_yaw)
+  ShouldMove = bool(source: pawn.should_move)
+  TurnOffset = float(source: pawn.root_yaw_offset)
+  Aim = vector(source: pawn.aim_point)
+  Hand = vector(source: host, default: "20 40 120")
+  Mirrored = bool(source: host, default: true)
+}
+resources {
+  Idle = sequence(path: /Game/Characters/Mannequins/Anims/Unarmed/MM_Idle)
+  WalkRun = blendspace(path: /Game/Characters/Mannequins/Anims/Unarmed/BS_Idle_Walk_Run)
+  Body = physics_asset(path: /Game/Characters/Mannequins/Rigs/PA_Mannequin)
+  Sides = mirror_table(path: /Game/AniMantis/MDT_Manny)
+  Upper = layer_graph(path: "Content/AniMantis/layers/pkg_upper.xml")
+}
+graph(output: Out) {
+  Out = inertialize(Physics)
+  Physics = rigid_body(Look, asset: Body, alpha: 0.3)
+  Look = look_at(Arm, bone: "neck_01 head", target: Aim, alpha: 0.5)
+  Arm = two_bone_ik(Mirror, bone: hand_r, effector: Hand, effector_space: component, alpha: 0.5)
+  Mirror = mirror(Turn, table: Sides, mirror: Mirrored)
+  Turn = rotate_root(Arms, yaw: TurnOffset)
+  Arms = layer(Loco, graph: Upper, blend: 0.2)
+  Loco = state_machine(entry: Idle) {
+    Idle = state(IdleP)
+    Move = state(MoveP)
+    Idle -> Move (when: ShouldMove, blend: 0.2)
+    Move -> Idle (when: not ShouldMove, blend: 0.25)
+  }
+  IdleP = sequence(asset: Idle)
+  MoveP = blendspace(asset: WalkRun, x: Direction, y: Speed)
+}

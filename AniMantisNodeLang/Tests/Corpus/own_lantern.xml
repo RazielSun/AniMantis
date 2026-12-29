@@ -1,0 +1,18 @@
+<animantis version="2">
+  <!-- Carrying a lantern: the pelvis swing damped, the free hand put on the handle, the beam aimed at a point. -->
+  <inputs>
+    <float id="Calm" source="host" default="0.6"/>
+    <float id="Hold" source="host" default="1"/>
+    <vector id="Spot" source="pawn.aim_point"/>
+  </inputs>
+  <resources>
+    <sequence id="Idle" path="/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle"/>
+  </resources>
+  <graph output="Beam">
+    <aim_weapon id="Beam" source="Handle" bone="hand_r" axis="1 0 0" target="Spot" muzzle="20 0 0" limit="25" alpha="Hold"/>
+    <copy_bone id="Handle" source="Wrist" from="hand_r" bone="ik_hand_l" alpha="Hold"/>
+    <modify_bone id="Wrist" source="Steady" bone="hand_r" rotation="0 12 -8" mode="additive" space="bone" alpha="Hold"/>
+    <steady_bone id="Steady" source="Rest" bone="pelvis" amount="Calm" side_amount="0.3" half_life="0.25" range="8"/>
+    <sequence id="Rest" asset="Idle"/>
+  </graph>
+</animantis>

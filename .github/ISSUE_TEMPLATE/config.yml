@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Getting started
+    url: https://github.com/RazielSun/AniMantis/blob/main/docs/getting-started.md
+    about: Install, the first graph, adoption, the component, layers, cooked builds
+  - name: The .ng text format, NLX expressions and the NodeLang VS Code extension
+    url: https://github.com/RazielSun/UnrealNodeLang/issues
+    about: Parser and expression issues belong to UnrealNodeLang (or the nodelang library it carries)

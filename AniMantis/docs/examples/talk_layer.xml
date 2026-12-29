@@ -1,0 +1,30 @@
+<animantis version="2">
+  <!-- Walk-and-talk layer (the AniMantis side of a dialogue performer): link it into a host graph's layer node over the
+       locomotion, e.g.
+         <layer_graph id="Talk" path="Content/AniMantis/talk_layer.xml"/>
+         <layer id="Talk" graph="Talk" source="Locomotion"/>
+       The host declares the same talk.* inputs (a layer reads its host's inputs by id), with the smoothing it wants:
+         <bool id="talk.speaking" source="host"/>
+         <float id="talk.gesture_alpha" source="host" rise="0.15" fall="0.4"/>
+         <vector id="talk.look_target" source="host"/>
+       A performer (any plugin, no AniMantis types needed beyond UAniMantisAnimInstance, or none through reflection):
+         AnimInstance->PlaySlotAnimationAsDynamicMontage(Gesture, "UpperBody");
+         AniMantis->SetHostFloat("talk.gesture_alpha", 1); SetHostBool("talk.speaking", true);
+         SetHostVector("talk.look_target", Listener->GetPawnViewLocation());
+       Gestures play in the UpperBody slot and blend in from spine_01 up, so the legs keep the locomotion's steps; the
+       head and upper spine turn towards talk.look_target (within 70 degrees) while talk.speaking is on, easing in and
+       out over 0.3 s. Link this graph as the layer's default graph: a slot in a layer graph registers again whenever
+       the layer swaps graphs, so a project that swaps talk layers at runtime moves the slot into the host. -->
+  <inputs>
+    <bool id="talk.speaking" source="host"/>
+    <float id="talk.gesture_alpha" source="host"/>
+    <vector id="talk.look_target" source="host"/>
+  </inputs>
+  <graph output="Look">
+    <look_at id="Look" source="Gesture" bone="spine_03 neck_01 head" target="talk.look_target" alpha="talk.speaking" blend="0.3" limit="70"/>
+    <layered id="Gesture" base="Body" layer="UpperSlot" bone="spine_01" alpha="talk.gesture_alpha"/>
+    <slot id="UpperSlot" name="UpperBody" source="Body"/>
+    <cache id="Body" source="Locomotion"/>
+    <input_pose id="Locomotion"/>
+  </graph>
+</animantis>

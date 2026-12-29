@@ -1,0 +1,17 @@
+animantis(version: 2)
+# Carrying a lantern: the pelvis swing damped, the free hand put on the handle, the beam aimed at a point.
+inputs {
+  Calm = float(source: host, default: 0.6)
+  Hold = float(source: host, default: 1)
+  Spot = vector(source: pawn.aim_point)
+}
+resources {
+  Idle = sequence(path: "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle")
+}
+graph(output: Beam) {
+  Beam = aim_weapon(Handle, bone: hand_r, axis: "1 0 0", target: Spot, muzzle: "20 0 0", limit: 25, alpha: Hold)
+  Handle = copy_bone(Wrist, from: hand_r, bone: ik_hand_l, alpha: Hold)
+  Wrist = modify_bone(Steady, bone: hand_r, rotation: "0 12 -8", mode: additive, space: bone, alpha: Hold)
+  Steady = steady_bone(Rest, bone: pelvis, amount: Calm, side_amount: 0.3, half_life: 0.25, range: 8)
+  Rest = sequence(asset: Idle)
+}

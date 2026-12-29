@@ -1,0 +1,8 @@
+<animantis version="1">
+  <resources>
+    <sequence id="Idle" path="/Game/Characters/Mannequins/Animations/MM_Rifle_Idle_Hipfire.MM_Rifle_Idle_Hipfire"/>
+  </resources>
+  <graph output="IdlePlayer">
+    <sequence id="IdlePlayer" asset="Idle"/>
+  </graph>
+</animantis>

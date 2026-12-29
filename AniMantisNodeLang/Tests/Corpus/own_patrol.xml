@@ -1,0 +1,29 @@
+<animantis version="2">
+  <!-- A guard on patrol: a stop matched to the braking distance, inertialized transitions, a fidget by time. -->
+  <inputs>
+    <float id="Pace" source="pawn.ground_speed"/>
+    <float id="Heading" source="pawn.velocity_yaw"/>
+    <float id="ToStop" source="pawn.stop_distance"/>
+    <bool id="Going" source="pawn.should_move"/>
+  </inputs>
+  <resources>
+    <sequence id="Idle" path="/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle"/>
+    <blendspace id="Walk" path="/Game/Characters/Mannequins/Anims/Unarmed/BS_Idle_Walk_Run.BS_Idle_Walk_Run"/>
+    <sequence id="Halt" path="/Game/Characters/Mannequins/Anims/Unarmed/Jog/MF_Unarmed_Jog_Fwd.MF_Unarmed_Jog_Fwd"/>
+  </resources>
+  <graph output="Post">
+    <inertialize id="Post" source="Beat"/>
+    <state_machine id="Beat" entry="Stand">
+      <state id="Stand" pose="StandP"/>
+      <state id="March" pose="MarchP"/>
+      <state id="Brake" pose="BrakeP"/>
+      <transition from="Stand" to="March" when="Going" blend="0.15" mode="inertialize"/>
+      <transition from="March" to="Brake" when="not Going" blend="0.1" mode="inertialize"/>
+      <transition from="Brake" to="March" when="Going" blend="0.15"/>
+      <transition from="Brake" to="Stand" when="time_remaining lt 0.25 or Pace lt 2" blend="0.3"/>
+    </state_machine>
+    <sequence id="StandP" asset="Idle"/>
+    <blendspace id="MarchP" asset="Walk" x="Heading" y="Pace" sync="legs"/>
+    <sequence id="BrakeP" asset="Halt" distance="ToStop" loop="false"/>
+  </graph>
+</animantis>

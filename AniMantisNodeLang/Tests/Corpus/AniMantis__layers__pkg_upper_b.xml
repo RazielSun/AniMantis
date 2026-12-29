@@ -1,0 +1,23 @@
+<animantis version="2">
+  <!-- Packaged-game check: linked into Arms at runtime (-AniMantisLayer), from its graph asset: a machine of its own on
+       the host input ShouldMove, fall-loop arms over the input pose. -->
+  <inputs>
+    <bool id="ShouldMove" source="pawn.should_move"/>
+  </inputs>
+  <resources>
+    <sequence id="Fall" path="/Game/Characters/Mannequins/Anims/Unarmed/Jump/MM_Fall_Loop.MM_Fall_Loop"/>
+    <sequence id="Idle" path="/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle"/>
+  </resources>
+  <graph output="Upper">
+    <layered id="Upper" base="In" layer="Pose" bone="spine_01"/>
+    <input_pose id="In"/>
+    <state_machine id="Pose" entry="Still">
+      <state id="Still" pose="FallP"/>
+      <state id="Moving" pose="IdleP"/>
+      <transition from="Still" to="Moving" when="ShouldMove"/>
+      <transition from="Moving" to="Still" when="not ShouldMove"/>
+    </state_machine>
+    <sequence id="FallP" asset="Fall"/>
+    <sequence id="IdleP" asset="Idle"/>
+  </graph>
+</animantis>

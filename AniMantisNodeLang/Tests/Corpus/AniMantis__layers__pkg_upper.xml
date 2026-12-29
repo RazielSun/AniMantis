@@ -1,0 +1,11 @@
+<animantis version="2">
+  <!-- Packaged-game check: the default Arms layer of pkg_features.xml - idle arms over the host pose (its input pose). -->
+  <resources>
+    <sequence id="Idle" path="/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle"/>
+  </resources>
+  <graph output="Upper">
+    <layered id="Upper" base="In" layer="IdleP" bone="spine_01" alpha="0.5"/>
+    <input_pose id="In"/>
+    <sequence id="IdleP" asset="Idle"/>
+  </graph>
+</animantis>

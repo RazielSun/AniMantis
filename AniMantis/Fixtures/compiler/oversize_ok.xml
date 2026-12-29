@@ -1,0 +1,9 @@
+<animantis version="1">
+  <!-- Valid, but larger than the tiny byte limit the spec row hands to CompileFile. -->
+  <resources>
+    <sequence id="Idle" path="/Game/Characters/Mannequins/Animations/MM_Rifle_Idle_Hipfire.MM_Rifle_Idle_Hipfire"/>
+  </resources>
+  <graph output="IdlePlayer">
+    <sequence id="IdlePlayer" asset="Idle"/>
+  </graph>
+</animantis>

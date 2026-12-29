@@ -1,0 +1,24 @@
+animantis(version: 2)
+# Motion matching locomotion: a pose search over a database you build from your own clips
+# (AniMantis.MakePoseDatabase /Game/AniMantis/MotionMatching Locomotion <skeleton> <clips...>), the trajectory generated
+# from the character movement, then procedural fixup for a small clip set: stride and orientation warping against
+# the matched clip's root motion, leg IK, and a foot IK rig that a host input fades out (for example while a
+# climbing montage plays). Montages play in the default slot. No state machine: falling is left to the database.
+inputs {
+  Speed = float(source: pawn.ground_speed)
+  Direction = float(source: pawn.velocity_yaw)
+  Grounded = float(source: pawn.is_falling, range_in: "0 1", range_out: "1 0")
+  FootIkWeight = float(source: host, default: 1)
+}
+resources {
+  Locomotion = pose_database(path: "/Game/AniMantis/MotionMatching/PSD_Locomotion.PSD_Locomotion")
+  FootIK = control_rig(path: "/Game/Characters/Mannequins/Rigs/CR_Mannequin_FootIK.CR_Mannequin_FootIK_C")
+}
+graph(output: Feet) {
+  Feet = control_rig(Slot, asset: FootIK, alpha: FootIkWeight, vars: "ShouldDoIKTrace=Grounded", lod: 1)
+  Slot = slot(Legs, name: DefaultSlot)
+  Legs = leg_ik(Orient, lod: 1)
+  Orient = orientation_warp(Stride, mode: graph, angle: Direction, lod: 1)
+  Stride = stride_warp(Search, mode: graph, speed: Speed, lod: 1)
+  Search = motion_matching(database: Locomotion, blend: 0.3)
+}

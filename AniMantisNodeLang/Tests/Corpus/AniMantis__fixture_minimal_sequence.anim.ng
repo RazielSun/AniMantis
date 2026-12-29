@@ -1,0 +1,8 @@
+#! nodelang 0.5 animantis
+animantis(version: 1)
+resources {
+  Idle = sequence(path: /Game/Characters/Mannequins/Animations/MM_Rifle_Idle_Hipfire)
+}
+graph(output: IdlePlayer) {
+  IdlePlayer = sequence(asset: Idle)
+}

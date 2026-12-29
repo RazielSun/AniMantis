@@ -1,0 +1,9 @@
+#! nodelang 0.5 animantis
+animantis(version: 1)
+# Valid, but larger than the tiny byte limit the spec row hands to CompileFile.
+resources {
+  Idle = sequence(path: /Game/Characters/Mannequins/Animations/MM_Rifle_Idle_Hipfire)
+}
+graph(output: IdlePlayer) {
+  IdlePlayer = sequence(asset: Idle)
+}

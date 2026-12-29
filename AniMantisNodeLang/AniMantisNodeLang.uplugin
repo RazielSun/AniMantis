@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 4,
+	"VersionName": "0.4.0",
+	"FriendlyName": "AniMantis NodeLang",
+	"Description": "NodeLang dialect for AniMantis: reads .ng animation graphs (IAniMantisSourceReader) and compiles NLX 'when' conditions to AniMantis transition terms (IAniMantisConditionCompiler). Neither AniMantis nor NodeLang depends on this plugin.",
+	"Category": "Animation",
+	"CreatedBy": "Aleksandr Kardakov",
+	"CreatedByURL": "https://github.com/RazielSun",
+	"DocsURL": "https://github.com/RazielSun/AniMantis",
+	"SupportURL": "https://github.com/RazielSun/AniMantis/issues",
+	"CanContainContent": false,
+	"IsBetaVersion": true,
+	"Modules": [
+		{ "Name": "AniMantisNodeLang", "Type": "Runtime", "LoadingPhase": "Default" },
+		{ "Name": "AniMantisNodeLangTests", "Type": "Editor", "LoadingPhase": "Default" }
+	],
+	"Plugins": [
+		{ "Name": "AniMantis", "Enabled": true },
+		{ "Name": "UnrealNodeLang", "Enabled": true }
+	]
+}

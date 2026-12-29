@@ -1,0 +1,19 @@
+<animantis version="2">
+  <!-- Wounded: one cached base read twice, an upper body from another clip, mixed in by health. -->
+  <inputs>
+    <float id="Hurt" source="host" default="0"/>
+    <float id="Pace" source="pawn.ground_speed"/>
+    <float id="Heading" source="pawn.velocity_yaw"/>
+  </inputs>
+  <resources>
+    <sequence id="Idle" path="/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle"/>
+    <blendspace id="Walk" path="/Game/Characters/Mannequins/Anims/Unarmed/BS_Idle_Walk_Run.BS_Idle_Walk_Run"/>
+  </resources>
+  <graph output="Mix">
+    <blend2 id="Mix" a="Base" b="Limp" alpha="Hurt"/>
+    <layered id="Limp" base="Base" layer="Clutch" bone="spine_01" depth="2" alpha="1"/>
+    <sequence id="Clutch" asset="Idle"/>
+    <cache id="Base" source="Legs"/>
+    <blendspace id="Legs" asset="Walk" x="Heading" y="Pace"/>
+  </graph>
+</animantis>

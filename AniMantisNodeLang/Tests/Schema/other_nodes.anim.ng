@@ -1,0 +1,27 @@
+#! nodelang 0.5 animantis
+animantis(version: 2)
+# Schema fixture (AniMantisNodeLang.Schema): one use of each element no other graph here uses -- clip_player, conduit,
+# hand_ik_retarget, blend_stack -- so the generated VS Code schema knows their arguments. Nothing plays it.
+inputs {
+  Go = bool(source: host)
+  Pick = float(source: host)
+}
+resources {
+  Idle = sequence(path: /Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle)
+}
+graph(output: Hands) {
+  Hands = hand_ik_retarget(Main, fk: "hand_r hand_l", ik: "ik_hand_r ik_hand_l", move: ik_hand_gun, alpha: 1)
+  Main = state_machine(entry: Rest) {
+    Rest = state(IdleP)
+    Play = state(Player)
+    Stack = state(Stacked)
+    Choose = conduit()
+    Rest -> Choose (when: Go, blend: 0.2)
+    Choose -> Play (when: Go, blend: 0.2)
+    Play -> Stack (when: not Go, blend: 0.2)
+    Stack -> Rest (when: Go, blend: 0.2)
+  }
+  IdleP = sequence(asset: Idle)
+  Player = clip_player(clips: Idle, pick: Pick, loop: true)
+  Stacked = blend_stack(play_rate: 1)
+}

@@ -1,0 +1,26 @@
+animantis(version: 2)
+# A relay runner: the start gives way to the run once the leg group syncs by markers, or when the start runs out.
+inputs {
+  Pace = float(source: pawn.ground_speed)
+  Heading = float(source: pawn.velocity_yaw)
+  Going = bool(source: pawn.should_move)
+}
+resources {
+  Idle = sequence(path: "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle")
+  Jog = sequence(path: "/Game/Characters/Mannequins/Anims/Unarmed/Jog/MF_Unarmed_Jog_Fwd.MF_Unarmed_Jog_Fwd")
+  Run = blendspace(path: "/Game/Characters/Mannequins/Anims/Unarmed/BS_Idle_Walk_Run.BS_Idle_Walk_Run")
+}
+graph(output: Relay) {
+  Relay = state_machine(entry: Wait) {
+    Wait = state(WaitP)
+    Launch = state(LaunchP)
+    Run = state(RunP)
+    Wait -> Launch (when: Going, blend: 0.1)
+    Launch -> Run (when: "sync_valid:legs and Pace gt 200 or time_remaining lt 0.2", blend: 0.2)
+    Run -> Wait (when: "not Going and not sync_valid:legs", blend: 0.25)
+    Run -> Wait (when: "not Going and state_time gt 1", blend: 0.25)
+  }
+  WaitP = sequence(asset: Idle)
+  LaunchP = sequence(asset: Jog, loop: false, sync: legs)
+  RunP = blendspace(asset: Run, x: Heading, y: Pace, sync: legs)
+}

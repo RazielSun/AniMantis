@@ -1,0 +1,14 @@
+animantis(version: 2)
+# Walking over rubble: feet planted by foot placement with ground traces.
+inputs {
+  Pace = float(source: pawn.ground_speed, rise: 0.05, fall: 0.2)
+  Heading = float(source: pawn.velocity_yaw)
+  Grip = float(source: host, default: 1)
+}
+resources {
+  Walk = blendspace(path: "/Game/Characters/Mannequins/Anims/Unarmed/BS_Idle_Walk_Run.BS_Idle_Walk_Run")
+}
+graph(output: Feet) {
+  Feet = foot_placement(Tread, traces: true, speed_threshold: 50, unplant_radius: 28, unplant_angle: 60, alpha: Grip)
+  Tread = blendspace(asset: Walk, x: Heading, y: Pace)
+}

@@ -1,0 +1,31 @@
+animantis(version: 2)
+# Smoothed inputs (rise / fall half-lives): exertion builds up while the pawn runs fast and fades slowly after it
+# stops, and drives an additive "heavy breathing" layer over the unarmed locomotion. In a game the source is usually
+# a gameplay value, e.g. source="owner.Stamina" range_in="1 0" range_out="0 1"; pawn.ground_speed keeps the example
+# running on any pawn. The template has no breathing clip: MM_Rifle_Jump_RecoveryAdditive (an additive clip of the
+# mannequin) stands in for one.
+inputs {
+  Speed = float(source: pawn.ground_speed)
+  Direction = float(source: pawn.velocity_yaw)
+  ShouldMove = bool(source: pawn.should_move)
+  # 0 at a walk, 1 at a sprint; half-life 0.5 s up, 3 s down (alpha = 1 - 2^(-dt / half_life) per update).
+  Exertion = float(source: pawn.ground_speed, range_in: "300 600", range_out: "0 1", rise: 0.5, fall: 3)
+}
+resources {
+  Idle = sequence(path: "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle")
+  WalkRun = blendspace(path: "/Game/Characters/Mannequins/Anims/Unarmed/BS_Idle_Walk_Run.BS_Idle_Walk_Run")
+  Breath = sequence(path: "/Game/Characters/Mannequins/Anims/Rifle/Jump/MM_Rifle_Jump_RecoveryAdditive.MM_Rifle_Jump_RecoveryAdditive")
+}
+graph(output: Slot) {
+  Slot = slot(Tired, name: DefaultSlot)
+  Tired = additive(Loco, BreathP, alpha: Exertion)
+  Loco = state_machine(entry: Idle) {
+    Idle = state(IdleP)
+    Move = state(MoveP)
+    Idle -> Move (when: ShouldMove, blend: 0.2)
+    Move -> Idle (when: "not ShouldMove", blend: 0.25)
+  }
+  IdleP = sequence(asset: Idle)
+  MoveP = blendspace(asset: WalkRun, x: Direction, y: Speed)
+  BreathP = sequence(asset: Breath)
+}
