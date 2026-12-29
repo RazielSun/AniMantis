@@ -30,8 +30,8 @@ shared content packs (`Templates/TemplateResources/High/{Characters,LevelPrototy
 `Content/<pack>`), the three plugins put in `Plugins/`, `AniMantis` and `AniMantisNodeLang` enabled in the `.uproject`,
 the editor target built. Then:
 
-1. The README's `walk.xml` and AniMantisNodeLang's `walk.anim.ng` saved under `Content/AniMantis/`, copied from the
-   READMEs by a script.
+1. The README's `locomotion.xml` and AniMantisNodeLang's `locomotion.anim.ng` saved under `Content/AniMantis/`, copied
+   from the READMEs by a script (the XML is byte for byte `AniMantis/docs/examples/locomotion.xml`).
 2. No display was used, so instead of pressing Play: `UnrealEditor TP_ThirdPerson.uproject /Game/ThirdPerson/Lvl_ThirdPerson
    -game -nullrhi -ExecCmds="quickstart.run <graph>"`, where `quickstart.run` is a console command in the game module
    that runs, one to three seconds apart, `AniMantis.Use <graph>`, `AniMantis.State`, `AniMantis.Stats`, then walks the
@@ -43,6 +43,10 @@ the editor target built. Then:
    AniMantis.;Quit"`), where the template mannequin is present.
 
 ## Result
+
+The quick start was first run with a `walk.xml` graph; it was rerun on both engines with `locomotion.xml`, which
+replaced it, and the lines below are from that rerun (same projects, same plugin code).
+
 
 - `check_plugin.py`, both plugins, both engines: `ok build: PluginCheckEditor Linux Development, PluginCheck Linux
   Development, PluginCheck Linux Shipping`, then
@@ -65,21 +69,23 @@ the editor target built. Then:
 - Quick start, XML, 5.9.0 (5.8.4 printed the same lines with other times):
 
   ```
-  quickstart> AniMantis.Use Content/AniMantis/walk.xml
-  LogAniMantis: AniMantis using Content/AniMantis/walk.xml, revision 1
+  quickstart> AniMantis.Use Content/AniMantis/locomotion.xml
+  LogAniMantis: AniMantis using Content/AniMantis/locomotion.xml, revision 1
   quickstart> AniMantis.State
-  LogAniMantis: AniMantis Loco: Stand (1.69s, weight 1.00, 0 transitions)
+  LogAniMantis: AniMantis Feet: Stand (1.61s, weight 1.00, 0 transitions)
   LogAniMantis: AniMantis: 1 active instances, 0 adopted, 0 adoption failures, crowd 0, 1 cached definitions
   quickstart> walking at 500 cm/s
-  LogAniMantis: AniMantis Loco: Move (2.87s, weight 1.00, 1 transitions)
-  LogAniMantis: AniMantis Loco: Stand (3.28s, weight 1.00, 2 transitions)
+  LogAniMantis: AniMantis Feet: Go (2.79s, weight 1.00, 1 transitions)
+  LogAniMantis: AniMantis Feet: Stand (3.23s, weight 1.00, 2 transitions)
   ```
 
-- The same with `walk.anim.ng` (5.9.0): `AniMantis using Content/AniMantis/walk.anim.ng`, then `Stand`, `Move` while
-  walking, `Stand` again.
-- Adoption (5.9.0): `AniMantis adopted BP_ThirdPersonCharacter_C_0.CharacterMesh0 -> Content/AniMantis/walk.xml` at
-  load, `1 active instances, 1 adopted`, then `Stand`, `Move`, `Stand`.
-- The component from C++ (5.9.0): compiled; the spawned character reported `graph active 1, driving mesh 1, Loco state
+- The same with `locomotion.anim.ng` (5.9.0): `AniMantis using Content/AniMantis/locomotion.anim.ng`, then `Stand`,
+  `Go` while walking, `Stand` again.
+- A copy of `locomotion.xml` with `<blend2` misspelt `<blend3` (5.9.0): `Content/AniMantis/typo.xml:23: error:
+  UnknownElement: unknown element <blend3>`, the line getting started quotes.
+- Adoption (5.9.0): `AniMantis adopted BP_ThirdPersonCharacter_C_0.CharacterMesh0 -> Content/AniMantis/locomotion.xml`
+  at load, `1 active instances, 1 adopted`, then `Stand`, `Go`, `Stand`.
+- The component from C++ (5.9.0): compiled; the spawned character reported `graph active 1, driving mesh 1, Feet state
   Stand`.
 - Specs in the Third Person project: AniMantis 332 of 332 passed with 17 skips on both engines (10 no template port,
   2 montage on a proxy, 3 distance-curve clips, 1 no adoption rules, 1 no graph assets): the 76 mannequin specs that skip
@@ -98,3 +104,6 @@ the editor target built. Then:
   run in this project; the specs cover layers and graph assets. The VS Code dialect has no tests of its own; the
   in-editor suite of the project it is developed in (12 of 12, four of them on the AniMantis dialect) passed.
 - A cooked or packaged game.
+- After `exertion.xml` left the examples, the specs were run again in the project AniMantis is developed in
+  (`AniMantis.` 398 of 398, `AniMantisNodeLang.` 19 of 19), not with `check_plugin.py` or in the Third Person project:
+  the counts above are from before that change.

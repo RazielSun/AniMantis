@@ -2,6 +2,10 @@
 
 ## 0.7.0 — 2026-12-29
 
+- The quick start and getting started use `docs/examples/locomotion.xml` (a walk and a jog by ground speed, an original
+  graph) instead of a graph on the template's `BS_Idle_Walk_Run`. `docs/examples/exertion.xml`, which followed the
+  template `ABP_Unarmed`, is not shipped. Its smoothed inputs (`rise` / `fall`) remain in `talk_layer.xml`; no example shows an
+  `additive` node now ([xml_v2.md](docs/xml_v2.md) documents it).
 - Open source under MIT. Supported engines: 5.8 and 5.9.
 - **A reflected engine member is type-checked before it is written** (Control Rig, motion matching, blend stack, mirror):
   an engine that retyped one gets an error in the log, not a reinterpreted value.

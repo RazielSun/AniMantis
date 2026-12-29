@@ -2,6 +2,9 @@
 
 ## 0.4.0 — 2026-12-29
 
+- The VS Code extension id is `razielsun.animantis-vscode` (it was `local.animantis-vscode`). `install.sh` and
+  `install.ps1` remove the old install.
+- The README's graph is the `.ng` form of AniMantis's `locomotion.xml`; the corpus pair of `exertion.xml` left with it.
 - **Breaking: depends on UnrealNodeLang 0.8.0**, the NodeLang plugin under its new name: the descriptor names
   `UnrealNodeLang`, the modules depend on `UnrealNodeLang` and `UnrealNodeLangCompiler`. Assets keep loading (the plugin
   redirects `/Script/NodeLang*`).

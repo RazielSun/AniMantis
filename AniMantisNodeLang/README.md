@@ -20,22 +20,26 @@ want the UnrealNodeLang dependency in its packaged game: `.ng` graphs are compil
 animantis(version: 2)
 inputs {
   Speed = float(source: pawn.ground_speed)
+  JogAmount = float(source: pawn.ground_speed, range_in: "150 450", range_out: "0 1")
   Moving = bool(source: pawn.should_move)
 }
 resources {
   Idle = sequence(path: /Game/Characters/Mannequins/Anims/Unarmed/MM_Idle)
-  Walk = blendspace(path: /Game/Characters/Mannequins/Anims/Unarmed/BS_Idle_Walk_Run)
+  WalkFwd = sequence(path: /Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Fwd)
+  JogFwd = sequence(path: /Game/Characters/Mannequins/Anims/Unarmed/Jog/MF_Unarmed_Jog_Fwd)
 }
 graph(output: Out) {
-  Out = slot(Loco)
-  Loco = state_machine(entry: Stand) {
-    Stand = state(IdleP)
-    Move = state(WalkP)
-    Stand -> Move (when: Moving and Speed > 10, blend: 0.2)
-    Move -> Stand (when: not Moving, blend: 0.25)
+  Out = slot(Feet)
+  Feet = state_machine(entry: Stand) {
+    Stand = state(StandP)
+    Go = state(GoP)
+    Stand -> Go (when: Moving and Speed > 10, blend: 0.15)
+    Go -> Stand (when: not Moving, blend: 0.3)
   }
-  IdleP = sequence(asset: Idle)
-  WalkP = blendspace(asset: Walk, x: 0, y: Speed)
+  StandP = sequence(asset: Idle)
+  GoP = blend2(WalkP, JogP, alpha: JogAmount)
+  WalkP = sequence(asset: WalkFwd, sync: stride)
+  JogP = sequence(asset: JogFwd, sync: stride)
 }
 ```
 
@@ -46,7 +50,7 @@ graph(output: Out) {
 rebuild (Unreal Engine 5.8 or 5.9). No `Build.cs` change is needed: nothing in your code calls this plugin.
 
 **First graph:** in a project made from the Third Person template, save the graph above as
-`Content/AniMantis/walk.anim.ng`, press Play and enter `AniMantis.Use Content/AniMantis/walk.anim.ng` in the console; it
+`Content/AniMantis/locomotion.anim.ng`, press Play and enter `AniMantis.Use Content/AniMantis/locomotion.anim.ng` in the console; it
 works wherever AniMantis takes a graph path. VS Code highlighting, completion and the graph view: `Tools/vscode-animantis/install.sh`
 (`install.ps1` on Windows).
 

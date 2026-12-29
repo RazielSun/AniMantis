@@ -35,33 +35,39 @@ graph (inputs come from the pawn, the owner or game code), or animation content 
 1. Copy `AniMantis` to `<Project>/Plugins/` and rebuild. It enables the engine plugins it needs: Control Rig, Pose Search,
    Motion Warping, Animation Locomotion Library, IK Rig and Animation Insights. Graphs in `.ng` also need
    `AniMantisNodeLang` (in this repository) and [UnrealNodeLang](https://github.com/RazielSun/UnrealNodeLang).
-2. In a project with the template mannequin, save `<Project>/Content/AniMantis/walk.xml`:
+2. In a project with the template mannequin, save `<Project>/Content/AniMantis/locomotion.xml` (a copy of
+   [docs/examples/locomotion.xml](docs/examples/locomotion.xml)):
 
    ```xml
    <animantis version="2">
+     <!-- Idle, walk and jog on the template mannequin. A state machine stands or moves; moving cross-fades a forward walk
+          into a forward jog as the ground speed goes from 150 to 450 cm/s, the two clips kept in step by one sync group.
+          Montages play in the default slot. Forward clips only: it suits a pawn that turns to face its movement. -->
      <inputs>
-       <float id="Speed" source="pawn.ground_speed"/>
-       <float id="Direction" source="pawn.velocity_yaw"/>
+       <float id="JogAmount" source="pawn.ground_speed" range_in="150 450" range_out="0 1"/>
        <bool id="Moving" source="pawn.should_move"/>
      </inputs>
      <resources>
        <sequence id="Idle" path="/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle"/>
-       <blendspace id="Walk" path="/Game/Characters/Mannequins/Anims/Unarmed/BS_Idle_Walk_Run.BS_Idle_Walk_Run"/>
+       <sequence id="WalkFwd" path="/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Fwd.MF_Unarmed_Walk_Fwd"/>
+       <sequence id="JogFwd" path="/Game/Characters/Mannequins/Anims/Unarmed/Jog/MF_Unarmed_Jog_Fwd.MF_Unarmed_Jog_Fwd"/>
      </resources>
      <graph output="Out">
-       <slot id="Out" source="Loco"/>
-       <state_machine id="Loco" entry="Stand">
-         <state id="Stand" pose="IdleP"/>
-         <state id="Move" pose="WalkP"/>
-         <transition from="Stand" to="Move" when="Moving" blend="0.2"/>
-         <transition from="Move" to="Stand" when="not Moving" blend="0.25"/>
+       <slot id="Out" source="Feet"/>
+       <state_machine id="Feet" entry="Stand">
+         <state id="Stand" pose="StandP"/>
+         <state id="Go" pose="GoP"/>
+         <transition from="Stand" to="Go" when="Moving" blend="0.15"/>
+         <transition from="Go" to="Stand" when="not Moving" blend="0.3"/>
        </state_machine>
-       <sequence id="IdleP" asset="Idle"/>
-       <blendspace id="WalkP" asset="Walk" x="Direction" y="Speed"/>
+       <sequence id="StandP" asset="Idle"/>
+       <blend2 id="GoP" a="WalkP" b="JogP" alpha="JogAmount"/>
+       <sequence id="WalkP" asset="WalkFwd" sync="stride"/>
+       <sequence id="JogP" asset="JogFwd" sync="stride"/>
      </graph>
    </animantis>
    ```
-3. Play in the editor and enter `AniMantis.Use Content/AniMantis/walk.xml` in the console. Edit the file and enter
+3. Play in the editor and enter `AniMantis.Use Content/AniMantis/locomotion.xml` in the console. Edit the file and enter
    `AniMantis.Reload` to see the change; `AniMantis.Off` brings the AnimBlueprint back.
 
 More graphs: [docs/examples](docs/examples) (all on the template mannequin; `motion_matching.xml` needs a pose database

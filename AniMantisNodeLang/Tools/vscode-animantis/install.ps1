@@ -1,7 +1,7 @@
 <#
 Installs the AniMantis dialect profile for the NodeLang VS Code extension on Windows (twin of install.sh): runs
 install.ps1 of the NodeLang plugin first (next to this plugin, or $env:NODELANG_DIR), then copies this data-only extension into
-%USERPROFILE%\.vscode\extensions\local.animantis-vscode-<version>.
+%USERPROFILE%\.vscode\extensions\razielsun.animantis-vscode-<version>.
   -ExtensionsDir <dir>   install somewhere else
   -SkipCli               do not build the nodelang CLI
 Exit: 0 ok, 2 failed step. Restart VS Code (or "Developer: Reload Window") afterwards.
@@ -21,8 +21,9 @@ if ($SkipCli) { $Forward.SkipCli = $true }
 if ($LASTEXITCODE -ne 0) { Fail 'NodeLang extension install failed' }
 $Version = (Get-Content -Raw (Join-Path $Here 'package.json') | ConvertFrom-Json).version
 if (-not $ExtensionsDir) { $ExtensionsDir = Join-Path $env:USERPROFILE '.vscode\extensions' }
-Get-ChildItem -LiteralPath $ExtensionsDir -Directory -Filter 'local.animantis-vscode-*' -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force
-$Target = Join-Path $ExtensionsDir "local.animantis-vscode-$Version"
+Get-ChildItem -LiteralPath $ExtensionsDir -Directory -Filter 'razielsun.animantis-vscode-*' -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force
+Get-ChildItem -LiteralPath $ExtensionsDir -Directory -Filter 'local.animantis-vscode-*' -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force  # before the extension had a publisher
+$Target = Join-Path $ExtensionsDir "razielsun.animantis-vscode-$Version"
 New-Item -ItemType Directory -Force $Target | Out-Null
 foreach ($Item in 'package.json', 'animantis.profile.json', 'animantis.schema.json') { Copy-Item -Force (Join-Path $Here $Item) $Target }
 Write-Host "installed: $Target"
