@@ -1,0 +1,26 @@
+animantis(version: 2)
+# Idle, walk and jog on the template mannequin. A state machine stands or moves; moving cross-fades a forward walk
+# into a forward jog as the ground speed goes from 150 to 450 cm/s, the two clips kept in step by one sync group.
+# Montages play in the default slot. Forward clips only: it suits a pawn that turns to face its movement.
+inputs {
+  JogAmount = float(source: pawn.ground_speed, range_in: "150 450", range_out: "0 1")
+  Moving = bool(source: pawn.should_move)
+}
+resources {
+  Idle = sequence(path: "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle")
+  WalkFwd = sequence(path: "/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Fwd.MF_Unarmed_Walk_Fwd")
+  JogFwd = sequence(path: "/Game/Characters/Mannequins/Anims/Unarmed/Jog/MF_Unarmed_Jog_Fwd.MF_Unarmed_Jog_Fwd")
+}
+graph(output: Out) {
+  Out = slot(Feet)
+  Feet = state_machine(entry: Stand) {
+    Stand = state(StandP)
+    Go = state(GoP)
+    Stand -> Go (when: Moving, blend: 0.15)
+    Go -> Stand (when: "not Moving", blend: 0.3)
+  }
+  StandP = sequence(asset: Idle)
+  GoP = blend2(WalkP, JogP, alpha: JogAmount)
+  WalkP = sequence(asset: WalkFwd, sync: stride)
+  JogP = sequence(asset: JogFwd, sync: stride)
+}

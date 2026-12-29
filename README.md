@@ -26,6 +26,45 @@ API may still change between minor versions; breaking changes are marked in each
 | [AniMantis](AniMantis/README.md) | the graph format (XML), the compiler, the runtime, adoption of existing characters, the console and the editor tools |
 | [AniMantisNodeLang](AniMantisNodeLang/README.md) | optional: the same graphs in shorter `.ng` text with NLX conditions, and a VS Code graph view; also needs [UnrealNodeLang](https://github.com/RazielSun/UnrealNodeLang) |
 
+## What a graph looks like
+
+[AniMantis/docs/examples/locomotion.xml](AniMantis/docs/examples/locomotion.xml): a state machine stands or moves, and
+moving cross-fades a forward walk into a forward jog by ground speed, on the template mannequin's clips.
+
+```xml
+<animantis version="2">
+  <!-- Idle, walk and jog on the template mannequin. A state machine stands or moves; moving cross-fades a forward walk
+       into a forward jog as the ground speed goes from 150 to 450 cm/s, the two clips kept in step by one sync group.
+       Montages play in the default slot. Forward clips only: it suits a pawn that turns to face its movement. -->
+  <inputs>
+    <float id="JogAmount" source="pawn.ground_speed" range_in="150 450" range_out="0 1"/>
+    <bool id="Moving" source="pawn.should_move"/>
+  </inputs>
+  <resources>
+    <sequence id="Idle" path="/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle"/>
+    <sequence id="WalkFwd" path="/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Fwd.MF_Unarmed_Walk_Fwd"/>
+    <sequence id="JogFwd" path="/Game/Characters/Mannequins/Anims/Unarmed/Jog/MF_Unarmed_Jog_Fwd.MF_Unarmed_Jog_Fwd"/>
+  </resources>
+  <graph output="Out">
+    <slot id="Out" source="Feet"/>
+    <state_machine id="Feet" entry="Stand">
+      <state id="Stand" pose="StandP"/>
+      <state id="Go" pose="GoP"/>
+      <transition from="Stand" to="Go" when="Moving" blend="0.15"/>
+      <transition from="Go" to="Stand" when="not Moving" blend="0.3"/>
+    </state_machine>
+    <sequence id="StandP" asset="Idle"/>
+    <blend2 id="GoP" a="WalkP" b="JogP" alpha="JogAmount"/>
+    <sequence id="WalkP" asset="WalkFwd" sync="stride"/>
+    <sequence id="JogP" asset="JogFwd" sync="stride"/>
+  </graph>
+</animantis>
+```
+
+The same graph in `.ng` text is
+[AniMantisNodeLang/Tests/Corpus/AniMantis__locomotion.anim.ng](AniMantisNodeLang/Tests/Corpus/AniMantis__locomotion.anim.ng).
+The `AniMantis.Runtime.Examples` spec compiles every example and runs this one on the mannequin.
+
 ## Why
 
 An AnimBlueprint is a binary asset edited in a graph editor. That is a fine place to build one character, and a hard
